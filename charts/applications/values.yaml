@@ -25,6 +25,7 @@ mediaServer:
   enabled: true
 
 servarr:
+  enabled: false
   jellyfin:
     hostname: jelly.zero-two.xyz
   seerr:
