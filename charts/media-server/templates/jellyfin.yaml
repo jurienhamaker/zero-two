@@ -39,6 +39,16 @@ spec:
                 value: Europe/Amsterdam
               - name: JELLYFIN_PublishedServerUrl
                 value: {{ .Values.jellyfin.hostname }}
+              # keep the linuxserver directory layout so the config volume
+              # (and the absolute paths stored in its database) stays identical
+              - name: JELLYFIN_DATA_DIR
+                value: /config/data
+              - name: JELLYFIN_CONFIG_DIR
+                value: /config
+              - name: JELLYFIN_CACHE_DIR
+                value: /config/cache
+              - name: JELLYFIN_LOG_DIR
+                value: /config/log
 
           dnsPolicy: ClusterFirstWithHostNet
 
