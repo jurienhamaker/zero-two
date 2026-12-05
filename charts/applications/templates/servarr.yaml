@@ -90,6 +90,7 @@ spec:
                 mountPath: /transcode
 
           sonarr:
+            enabled: false
             image:
               tag: 4.0.19
             env:
@@ -114,6 +115,7 @@ spec:
                   name: media-nfs
 
           radarr:
+            enabled: false
             image:
               tag: 6.3.0
             env:
@@ -138,6 +140,7 @@ spec:
                   name: media-nfs
 
           prowlarr:
+            enabled: false
             image:
               tag: 2.5.1-develop
             env:
@@ -155,12 +158,14 @@ spec:
               enabled: true
 
           flaresolverr:
+            enabled: false
             image:
               tag: v3.5.0
             env:
               TZ: "Europe/Amsterdam"
 
           qbittorrent:
+            enabled: false
             image:
               tag: 5.2.3
             env:
@@ -231,61 +236,8 @@ spec:
               runAsUser: 0
             persistence:
               enabled: true
-    - path: .
-      repoURL: oci://oci.trueforge.org/truecharts/sabnzbd
-      targetRevision: 25.3.0
-      helm:
-        values: |
-          TZ: "Europe/Amsterdam"
-
-          ingress:
-            main:
-              enabled: true
-              ingressClassName: traefik
-              hosts:
-                - host: {{ .Values.servarr.sabnzbd.hostname }}
-                  paths:
-                    - path: /
-                      pathType: ImplementationSpecific
-              integrations:
-                traefik:
-                  enabled: true
-
-          persistence:
-            config:
-              size: 10Gi
-            nfs-media:
-              enabled: true
-              type: pvc
-              existingClaim: servarr-media-pvc
-              mountPath: /mnt/media
-              targetSelectAll: true
-
-          workload:
-            main:
-              podSpec:
-                containers:
-                  main:
-                    env:
-                      SABNZBD__HOST_WHITELIST_ENTRIES: "{{ .Values.servarr.sabnzbd.hostname }},servarr-sabnzbd"
-    - path: charts/calibre-web-automated
-      {{- include "infra-repository-values" . | nindent 6 }}
-      helm:
-        values: |
-          hostname: {{ .Values.servarr.calibreWeb.hostname }}
     - path: charts/resources/servarr
       {{- include "infra-repository-values" . | nindent 6 }}
       helm:
         values: |
           {{- .Values | toYaml | nindent 10 }}
-    {{- if .Values.servarr.fladder.enabled }}
-    - path: charts/fladder
-      {{- include "infra-repository-values" . | nindent 6 }}
-      helm:
-        values: |
-          jellyfinUrl: {{ .Values.servarr.jellyfin.hostname }}
-          seerrUrl: {{ .Values.servarr.seerr.hostname }}
-
-          ingress:
-            hostname: {{ .Values.servarr.fladder.hostname }}
-    {{- end }}
