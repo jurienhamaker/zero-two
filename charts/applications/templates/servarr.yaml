@@ -33,6 +33,7 @@ spec:
             enabled: false
           
           jellyfin:
+            enabled: false
             image:
               tag: latest
               pullPolicy: Always
