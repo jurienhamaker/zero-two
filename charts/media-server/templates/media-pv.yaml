@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-pv
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 5T
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    path: "/mnt/zero-two/media"
+    server: {{ .Values.nfs.server }}
+    readOnly: false

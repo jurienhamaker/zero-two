@@ -21,6 +21,9 @@ hoppscotch:
   enabled: false
   hostname: hopp.zero-two.xyz
 
+mediaServer:
+  enabled: true
+
 servarr:
   jellyfin:
     hostname: jelly.zero-two.xyz

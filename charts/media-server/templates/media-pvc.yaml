@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-pvc
+spec:
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 5T
+  volumeName: media-pv
+  accessModes:
+    - ReadWriteMany

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: media-server
+description: Chart for bootstrapping media-server applications
+type: application
+version: 0.1.0

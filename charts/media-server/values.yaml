@@ -1,0 +1,21 @@
+repoURL: ""
+targetRevision: HEAD
+
+nfs:
+  server: ""
+
+holyArr:
+  enabled: true
+  hostname: holy.zero-two.xyz
+jellyfin:
+  enabled: true
+  hostname: jelly.zero-two.xyz
+qbittorrent:
+  enabled: true
+  hostname: torrent.zero-two.xyz
+sabnzbd:
+  enabled: true
+  hostname: sabnzbd.zero-two.xyz
+fladder:
+  enabled: true
+  hostname: fladder.zero-two.xyz

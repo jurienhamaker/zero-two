@@ -1,0 +1,17 @@
+name: holyarr
+
+hostname: ""
+
+image:
+  repository: holyarrs/holyarrs
+  pullPolicy: IfNotPresent
+  tag: "1.3.27"
+
+persistence:
+  config:
+    # HolyArrs refuses /config on NFS/SMB; must be a block-storage class
+    storageClass: longhorn
+    size: 10Gi
+  media:
+    existingClaim: ""
+    mountPath: /mnt/media
