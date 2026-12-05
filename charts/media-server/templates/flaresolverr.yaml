@@ -1,0 +1,37 @@
+{{- if .Values.flaresolverr.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flaresolverr
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: {{ .Release.Namespace }}
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - path: .
+      repoURL: oci://oci.trueforge.org/truecharts/flaresolverr
+      targetRevision: 19.0.0
+      helm:
+        values: |
+          TZ: Europe/Amsterdam
+
+          # stateless: no ingress, reached in-cluster as flaresolverr:8191
+          persistence:
+            config:
+              enabled: false
+{{- end }}

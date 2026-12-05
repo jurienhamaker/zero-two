@@ -9,13 +9,18 @@ holyArr:
   hostname: holy.zero-two.xyz
 jellyfin:
   enabled: true
-  hostname: jelly.zero-two.xyz
+  hostname: jelly-two.zero-two.xyz
+prowlarr:
+  enabled: true
+  hostname: prowlarr-two.zero-two.xyz
 qbittorrent:
   enabled: true
-  hostname: torrent.zero-two.xyz
+  hostname: torrent-two.zero-two.xyz
+flaresolverr:
+  enabled: true
 sabnzbd:
   enabled: true
-  hostname: sabnzbd.zero-two.xyz
+  hostname: sabnzbd-two.zero-two.xyz
 fladder:
   enabled: true
-  hostname: fladder.zero-two.xyz
+  hostname: fladder-two.zero-two.xyz

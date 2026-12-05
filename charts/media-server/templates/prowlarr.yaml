@@ -1,0 +1,57 @@
+{{- if .Values.prowlarr.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prowlarr
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: {{ .Release.Namespace }}
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - path: .
+      repoURL: oci://oci.trueforge.org/truecharts/prowlarr
+      targetRevision: 25.1.1
+      helm:
+        values: |
+          TZ: Europe/Amsterdam
+
+          metrics:
+            main:
+              enabled: false
+
+          configmap:
+            dashboard:
+              enabled: false
+
+          ingress:
+            main:
+              enabled: true
+              ingressClassName: traefik
+              hosts:
+                - host: {{ .Values.prowlarr.hostname }}
+                  paths:
+                    - path: /
+                      pathType: ImplementationSpecific
+              integrations:
+                traefik:
+                  enabled: true
+
+          persistence:
+            config:
+              size: 1Gi
+{{- end }}

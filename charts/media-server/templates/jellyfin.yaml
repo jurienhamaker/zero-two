@@ -1,0 +1,97 @@
+{{- if .Values.jellyfin.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jellyfin
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: {{ .Release.Namespace }}
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - chart: jellyfin
+      repoURL: https://jellyfin.github.io/jellyfin-helm
+      targetRevision: 3.7.0
+      helm:
+        values: |
+          # single RWO config volume
+          deploymentStrategy:
+            type: Recreate
+
+          jellyfin:
+            enableDLNA: true
+            env:
+              - name: TZ
+                value: Europe/Amsterdam
+              - name: JELLYFIN_PublishedServerUrl
+                value: {{ .Values.jellyfin.hostname }}
+
+          dnsPolicy: ClusterFirstWithHostNet
+
+          ingress:
+            enabled: true
+            className: traefik
+            hosts:
+              - host: {{ .Values.jellyfin.hostname }}
+                paths:
+                  - path: /
+                    pathType: ImplementationSpecific
+
+          persistence:
+            config:
+              enabled: true
+              size: 24Gi
+            media:
+              enabled: false
+
+          resources:
+            limits:
+              cpu: 6000m
+              memory: 10Gi
+              gpu.intel.com/i915: 1
+            requests:
+              cpu: 1000m
+              memory: 2Gi
+              gpu.intel.com/i915: 1
+
+          securityContext:
+            privileged: true
+
+          nodeSelector:
+            intel.feature.node.kubernetes.io/gpu: "true"
+            worker: "true"
+
+          volumes:
+            - name: media-nfs
+              persistentVolumeClaim:
+                claimName: media-pvc
+            - name: dri
+              hostPath:
+                path: /dev/dri
+            - name: transcode
+              emptyDir:
+                medium: Memory
+                sizeLimit: 4Gi
+
+          volumeMounts:
+            - name: media-nfs
+              mountPath: /mnt/media
+            - name: dri
+              mountPath: /dev/dri
+            - name: transcode
+              mountPath: /transcode
+{{- end }}

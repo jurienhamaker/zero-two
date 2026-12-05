@@ -1,0 +1,88 @@
+{{- if .Values.qbittorrent.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: qbittorrent
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: {{ .Release.Namespace }}
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - path: .
+      repoURL: oci://oci.trueforge.org/truecharts/qbittorrent
+      targetRevision: 27.0.1
+      helm:
+        values: |
+          TZ: Europe/Amsterdam
+
+          # linuxserver image: the vuetorrent mod is a linuxserver DOCKER_MODS,
+          # and its s6 init needs to start as root before dropping to PUID/PGID
+          image:
+            repository: lscr.io/linuxserver/qbittorrent
+            tag: 5.2.3
+
+          securityContext:
+            container:
+              runAsNonRoot: false
+              runAsUser: 0
+              runAsGroup: 0
+              PUID: 1000
+            pod:
+              fsGroup: 1000
+
+          service:
+            main:
+              ports:
+                main:
+                  port: 8080
+            gluetun:
+              enabled: false
+
+          workload:
+            main:
+              podSpec:
+                containers:
+                  main:
+                    env:
+                      DOCKER_MODS: ghcr.io/gabe565/linuxserver-mod-vuetorrent
+            qbitportforward:
+              enabled: false
+
+          ingress:
+            main:
+              enabled: true
+              ingressClassName: traefik
+              hosts:
+                - host: {{ .Values.qbittorrent.hostname }}
+                  paths:
+                    - path: /
+                      pathType: ImplementationSpecific
+              integrations:
+                traefik:
+                  enabled: true
+
+          persistence:
+            config:
+              size: 800Mi
+            media:
+              enabled: true
+              type: pvc
+              existingClaim: media-pvc
+              mountPath: /mnt/media
+              targetSelectAll: true
+{{- end }}
