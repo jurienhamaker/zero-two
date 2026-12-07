@@ -5,7 +5,7 @@ nfs:
   server: ""
 
 palworld:
-  enabled: true
+  enabled: false
   hostname: palworld.zero-two.xyz
   name: Barteng Pals
   description: Barteng palworld server for the boys
