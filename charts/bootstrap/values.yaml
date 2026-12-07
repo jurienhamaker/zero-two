@@ -11,7 +11,7 @@ applications:
   enabled: true
 
 games:
-  enabled: true
+  enabled: false
 
 traefik:
   enabled: true
