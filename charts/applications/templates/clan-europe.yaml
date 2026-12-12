@@ -43,6 +43,14 @@ spec:
               R2_ACCOUNT_ID: "e2b82da1b0b20a7dd92c493d61915fbb"
               R2_FILES_BUCKET: "claneurope-r2"
               CDN_URL: "https://cdn.claneurope.cc"
+            ingress:
+              enabled: true
+              className: traefik
+              hosts:
+                - host: {{ .Values.clanEurope.hostnames.bot }}
+                  paths:
+                    - path: /
+                      pathType: Prefix
 
           event:
             imagePullSecrets:
