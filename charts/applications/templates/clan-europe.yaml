@@ -54,6 +54,7 @@ spec:
                       pathType: Prefix
 
           event:
+            enabled: false
             imagePullSecrets:
               - name: docker-registry
             secrets:
