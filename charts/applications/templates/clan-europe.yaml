@@ -29,6 +29,7 @@ spec:
       helm:
         values: |
           bot:
+            enabled: false
             imagePullSecrets:
               - name: docker-registry
             secrets:
