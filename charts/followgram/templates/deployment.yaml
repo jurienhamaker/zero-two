@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name }}
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: {{ .Values.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: CRON_SCHEDULE
+              value: {{ .Values.cronSchedule | quote }}
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            - name: RUN_ON_STARTUP
+              value: {{ .Values.runOnStartup | quote }}
+            - name: RUN_ONCE
+              value: {{ .Values.runOnce | default "false" | quote }}
+            - name: HEADLESS
+              value: {{ .Values.headless | default "true" | quote }}
+            - name: DB_PATH
+              value: "{{ .Values.persistence.mountPath }}/followgram.db"
+            - name: IG_SESSION_PATH
+              value: "{{ .Values.persistence.mountPath }}/session.json"
+            - name: IG_SESSION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: igSessionId
+                  optional: true
+            - name: IG_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: igUsername
+                  optional: true
+            - name: IG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: igPassword
+                  optional: true
+            - name: IG_TARGET_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: igTargetUsername
+            - name: DISCORD_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: discordWebhookUrl
+          volumeMounts:
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-data
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: {{ .Values.shmSize | default "1Gi" }}
