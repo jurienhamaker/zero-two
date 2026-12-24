@@ -92,3 +92,6 @@ clanEurope:
 
 clanEuropeLegacy:
   enabled: false
+
+followgram:
+  enabled: true

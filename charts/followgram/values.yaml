@@ -1,0 +1,20 @@
+name: followgram
+
+image:
+  repository: ghcr.io/jurienhamaker/followgram
+  pullPolicy: IfNotPresent
+  tag: "0.1.0"
+
+cronSchedule: "0 10 * * *"
+timezone: "UTC"
+runOnStartup: "false"
+runOnce: "false"
+headless: "true"
+shmSize: 1Gi
+
+persistence:
+  storageClass: longhorn
+  size: 1Gi
+  mountPath: /data
+
+secretName: followgram-config
