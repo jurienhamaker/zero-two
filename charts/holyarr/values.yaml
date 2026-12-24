@@ -5,7 +5,7 @@ hostname: ""
 image:
   repository: holyarrs/holyarrs
   pullPolicy: IfNotPresent
-  tag: "1.4.5"
+  tag: "1.4.12"
 
 persistence:
   config:
