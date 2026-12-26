@@ -4,6 +4,9 @@ targetRevision: HEAD
 nfs:
   server: 192.168.1.156
 
+# Old ReplicaSets kept per Deployment, cluster-wide; charts may still ask for fewer
+maxDeploymentRevisions: 2
+
 metrics:
   enabled: true
 

@@ -32,12 +32,16 @@ spec:
       helm:
         values: |
           global:
-            revisionHistoryLimit: 3
+            revisionHistoryLimit: 2
           secret:
             githubSecret: $github-webhook:token
           configs:
             cm:
               exec.enabled: "true"
+              # capped by the cap-deployment-revisions admission policy
+              resource.customizations.ignoreDifferences.apps_Deployment: |
+                jsonPointers:
+                  - /spec/revisionHistoryLimit
             params:
               application.namespaces: "argocd, zero-two, zero-two-*"
               server.insecure: "true"

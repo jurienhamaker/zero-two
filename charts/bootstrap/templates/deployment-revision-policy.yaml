@@ -1,0 +1,32 @@
+{{- with .Values.maxDeploymentRevisions }}
+# Caps revisionHistoryLimit on every Deployment, so third-party charts are covered too.
+# Argo CD ignores this field, see resource.customizations.ignoreDifferences in argocd.yaml.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: cap-deployment-revisions
+spec:
+  # housekeeping only: never block a deployment over it
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  matchConditions:
+    - name: above-cap
+      expression: object.spec.revisionHistoryLimit > {{ . }}
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: "Object{spec: Object.spec{revisionHistoryLimit: {{ . }}}}"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: cap-deployment-revisions
+spec:
+  policyName: cap-deployment-revisions
+{{- end }}
