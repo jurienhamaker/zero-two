@@ -26,5 +26,9 @@ spec:
       targetRevision: "0.16.1"
       helm:
         releaseName: metallb
+        values: |
+          speaker:
+            # the control-plane nodes run workloads too, so they must be able to announce IPs
+            ignoreExcludeLB: true
     - path: charts/resources/metallb
       {{- include "infra-repository-values" . | nindent 6 }}

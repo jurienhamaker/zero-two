@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-files
+data:
+  config.yaml: |
+    http:
+      port: 5000
+    server:
+      cacheDir: /home/filebrowser/data/cache
+      disablePreviews: true
+      disableUpdateCheck: true
+      sources:
+        - path: /data
+          name: server
+    auth:
+      methods:
+        password:
+          enabled: true
+          adminUsername: {{ .Values.files.username | quote }}
+    userDefaults:
+      listing:
+        showHidden: true
+        # also covers creating archives: zipping the world as a backup would delete the world
+        deleteAfterArchive: false

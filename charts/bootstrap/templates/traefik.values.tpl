@@ -116,6 +116,8 @@ env:
         name: cloudflare-api-credentials
 
 service:
+  annotations:
+    metallb.io/loadBalancerIPs: {{ .loadBalancerIP }}
   additionalServices:
     tailscale:
       labels:

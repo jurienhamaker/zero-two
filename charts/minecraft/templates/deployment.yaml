@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  name: {{ .Values.name }}
+spec:
+  replicas: {{ ternary 1 0 .Values.serverEnabled }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    spec:
+      terminationGracePeriodSeconds: 120
+      # third-party plugins run in this pod; they need no cluster access
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      affinity:
+        # shares the ReadWriteOnce volume with the file manager, so it has to run on the same node
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: {{ .Values.name }}-files
+        {{- with .Values.affinity }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      containers:
+        - name: {{ .Values.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 25565
+              name: game
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Europe/Amsterdam
+            - name: TYPE
+              value: CUSTOM
+            - name: CUSTOM_SERVER
+              value: /data/{{ .Values.serverJar }}
+            - name: MEMORY
+              value: {{ .Values.heap | quote }}
+            - name: USE_AIKAR_FLAGS
+              value: "true"
+            - name: GUI
+              value: "false"
+            # server.properties on the volume is leading; the image must not rewrite it
+            - name: SKIP_SERVER_PROPERTIES
+              value: "true"
+            - name: ENABLE_RCON
+              value: "false"
+            # kubectl exec deploy/minecraft -c minecraft -- mc-send-to-console <command>
+            - name: CREATE_CONSOLE_IN_PIPE
+              value: "true"
+            # seconds to save the world; stays below terminationGracePeriodSeconds
+            - name: STOP_DURATION
+              value: "90"
+          startupProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          readinessProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-data

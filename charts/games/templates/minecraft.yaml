@@ -1,0 +1,50 @@
+{{- if .Values.minecraft.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: minecraft
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: minecraft
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - path: charts/minecraft
+      {{- include "infra-repository-values" . | nindent 6 }}
+      helm:
+        values: |
+          serverEnabled: {{ .Values.minecraft.serverEnabled }}
+
+          service:
+            annotations:
+              metallb.io/loadBalancerIPs: {{ .Values.minecraft.loadBalancerIP }}
+
+          # has room for the CPU and memory requests; a preference, so the server can still move
+          affinity:
+            nodeAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values:
+                          - {{ .Values.minecraft.preferredNode }}
+
+          files:
+            hostname: {{ .Values.minecraft.filesHostname }}
+{{- end }}

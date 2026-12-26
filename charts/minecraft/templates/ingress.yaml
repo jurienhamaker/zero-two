@@ -1,0 +1,15 @@
+{{- if .Values.files.hostname }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ .Values.name }}-files
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`{{ .Values.files.hostname }}`)
+      kind: Rule
+      services:
+        - name: {{ .Values.name }}-files
+          port: 5000
+{{- end }}

@@ -1,0 +1,46 @@
+name: minecraft
+
+image:
+  repository: itzg/minecraft-server
+  pullPolicy: IfNotPresent
+  # Minecraft 26.x needs Java 25
+  tag: "2026.12.1-java25"
+
+# false stops the server but keeps the file manager running, e.g. to upload the server files before the first start
+serverEnabled: true
+
+# Server jar, relative to the root of the volume
+serverJar: paper.jar
+
+# JVM heap; keep resources.limits.memory about 3Gi above it
+heap: 6G
+
+resources:
+  requests:
+    cpu: 2000m
+    memory: 8Gi
+  limits:
+    cpu: 4000m
+    memory: 10Gi
+
+# Applies to the server and the file manager; podAffinity is set by the chart
+affinity: {}
+
+service:
+  annotations: {}
+  port: 25565
+
+persistence:
+  # The plugins keep SQLite/H2 databases here, so use block storage rather than NFS
+  storageClass: longhorn
+  size: 64Gi
+
+# FileBrowser Quantum, web file manager for the server volume; can extract uploaded archives
+files:
+  # Host for the Traefik route; no route is created when empty
+  hostname: ""
+  username: admin
+  image:
+    repository: gtstef/filebrowser
+    pullPolicy: IfNotPresent
+    tag: "2.1.1-stable"

@@ -11,3 +11,15 @@ palworld:
   description: Barteng palworld server for the boys
   publicIP: 95.98.253.163
   discordWebHook: https://discord.com/api/webhooks/1531562031994372216/Q-M8OFgA3rAA-QkM5HK_1y3MPm78VkuqIjlataiK98HM3loRjjhHiPzKF8uwzSH4vAhA
+
+minecraft:
+  enabled: true
+  # false stops the server; the file manager keeps running
+  serverEnabled: true
+  # Players join through mc.zero-two.xyz. Those records live in Cloudflare, not in this repo:
+  #   A    mc                  -> home WAN IP, DNS only (not proxied)
+  #   SRV  _minecraft._tcp.mc  -> 0 5 25565 mc.zero-two.xyz
+  # The router forwards TCP 25565 to the load balancer IP below.
+  loadBalancerIP: 192.168.1.186
+  preferredNode: zero-two-cp-2
+  filesHostname: mc-files.zero-two.xyz
