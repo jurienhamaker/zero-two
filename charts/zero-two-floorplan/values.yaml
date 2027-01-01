@@ -1,0 +1,14 @@
+name: zero-two-floorplan
+
+homeAssistantUrl: http://192.168.1.155:8123
+
+ingress:
+  enabled: true
+  hostname: ""
+
+image:
+  repository: ghcr.io/jurienhamaker/zero-two-floorplan
+  pullPolicy: Always
+  tag: latest
+
+secretName: zero-two-floorplan-config

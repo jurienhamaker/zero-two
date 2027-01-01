@@ -1,0 +1,32 @@
+{{- if .Values.floorplan.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: zero-two-floorplan
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: .
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: zero-two-floorplan
+    name: in-cluster
+  project: default
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+      - ServerSideApply=true
+  sources:
+    - path: charts/zero-two-floorplan
+      {{- include "infra-repository-values" . | nindent 6 }}
+      helm:
+        values: |
+          ingress:
+            hostname: {{ .Values.floorplan.hostname }}
+{{- end }}

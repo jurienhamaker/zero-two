@@ -95,3 +95,7 @@ clanEuropeLegacy:
 
 followgram:
   enabled: true
+
+floorplan:
+  enabled: true
+  hostname: floorplan.zero-two.xyz
